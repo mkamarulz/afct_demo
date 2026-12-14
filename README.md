@@ -21,6 +21,16 @@ Multi-user **Automatic Fare Collection (AFC)** classroom demonstration app targe
 
 ---
 
+## Direct APK Download
+
+An installable Android APK (`TransitPass-AFC-v1.0.0.apk`, signed with the project debug key for classroom sideloading) is included in [`releases/TransitPass-AFC-v1.0.0.apk`](releases/TransitPass-AFC-v1.0.0.apk) along with its SHA-256 checksum in `releases/TransitPass-AFC-v1.0.0.apk.sha256`.
+
+To install on an Android device:
+1. Download `releases/TransitPass-AFC-v1.0.0.apk` from GitHub.
+2. Open the `.apk` file on your Android phone and allow installation from your browser/files app if prompted.
+
+---
+
 ## GitHub Integration & Automated APK Releases
 
 This repository includes two GitHub Actions workflows in `.github/workflows/`:
