@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">TransitPass AFC</string>
+    <string name="hce_service_description">TransitPass AFC Contactless Smartcard</string>
+    <string name="hce_aid_group_description">University AFC Transit Pass Emulation</string>
+    <string name="role_passenger">Passenger</string>
+    <string name="role_validator">Validator</string>
+    <string name="role_admin">Admin</string>
+    <string name="gate_approved">GATE OPEN</string>
+    <string name="gate_denied">GATE DENIED</string>
+</resources>

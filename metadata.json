@@ -1,0 +1,6 @@
+{
+  "name": "TransitPass AFC",
+  "description": "Multi-user Automatic Fare Collection (AFC) demo for university transit technology courses featuring Passenger, Validator, and Admin roles with QR, NFC HCE/Reader Mode, e-wallet ledger, and live protocol inspection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
