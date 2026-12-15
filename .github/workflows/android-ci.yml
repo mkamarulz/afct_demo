@@ -37,12 +37,19 @@ jobs:
       - name: Run AFC unit tests
         run: ./gradlew :app:testDebugUnitTest --tests "com.example.AfcCryptoEngineTest"
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug
+      - name: Build Full, Passenger, and Validator APKs
+        run: |
+          mkdir -p ci-apks
+          ./gradlew :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ci-apks/TransitPass-AFC-full.apk
+          ./gradlew :app:assembleDebug -PpassengerOnly=true
+          cp app/build/outputs/apk/debug/app-debug.apk ci-apks/TransitPass-AFC-passenger.apk
+          ./gradlew :app:assembleDebug -PvalidatorOnly=true
+          cp app/build/outputs/apk/debug/app-debug.apk ci-apks/TransitPass-AFC-validator.apk
 
-      - name: Upload Debug APK artifact
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: TransitPass-AFC-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: TransitPass-AFC-apks
+          path: ci-apks/*.apk
           if-no-files-found: error
