@@ -32,6 +32,7 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -125,7 +126,15 @@ fun TransitAfcApp(
     )
 
     val isPassengerOnly = BuildConfig.PASSENGER_ONLY
-    val useNavRail = !isPassengerOnly && windowWidthSizeClass != WindowWidthSizeClass.Compact
+    val isValidatorOnly = BuildConfig.VALIDATOR_ONLY
+    val isSingleRoleLocked = isPassengerOnly || isValidatorOnly
+    val useNavRail = !isSingleRoleLocked && windowWidthSizeClass != WindowWidthSizeClass.Compact
+
+    LaunchedEffect(isValidatorOnly) {
+        if (isValidatorOnly) {
+            viewModel.selectRole(UserRole.VALIDATOR)
+        }
+    }
 
     fun navigateToRole(item: RoleNavItem) {
         viewModel.selectRole(item.role)
@@ -152,7 +161,11 @@ fun TransitAfcApp(
                 actions = {
                     Box(modifier = Modifier.padding(end = 12.dp)) {
                         StatusPill(
-                            label = if (isPassengerOnly) "Passenger Edition" else uiState.activeRole.label,
+                            label = when {
+                                isPassengerOnly -> "Passenger Edition"
+                                isValidatorOnly -> "Validator Edition"
+                                else -> uiState.activeRole.label
+                            },
                             color = MaterialTheme.colorScheme.secondary
                         )
                     }
@@ -163,7 +176,7 @@ fun TransitAfcApp(
             )
         },
         bottomBar = {
-            if (!isPassengerOnly && !useNavRail) {
+            if (!isSingleRoleLocked && !useNavRail) {
                 NavigationBar {
                     navItems.forEach { item ->
                         val selected = when (item.role) {
@@ -217,21 +230,35 @@ fun TransitAfcApp(
                 }
             }
 
-            if (isPassengerOnly) {
-                PassengerScreen(
-                    uiState = uiState,
-                    onSelectPassenger = viewModel::selectPassenger,
-                    onSelectOriginStation = viewModel::selectOriginStation,
-                    onTopUp = viewModel::topUpActivePassenger,
-                    onRefreshPass = viewModel::refreshPassengerPass,
-                    onToggleExpired = viewModel::toggleSimulateExpired,
-                    onToggleTampered = viewModel::toggleSimulateTampered,
-                    onToggleHceEnabled = viewModel::toggleHceEnabled,
-                    onSimulateVirtualNfcTap = viewModel::simulateVirtualNfcTapOnPassenger,
-                    onDismissOutcome = viewModel::clearValidationBanner,
-                    modifier = Modifier.weight(1f)
-                )
-            } else {
+            when {
+                isPassengerOnly -> {
+                    PassengerScreen(
+                        uiState = uiState,
+                        onSelectPassenger = viewModel::selectPassenger,
+                        onSelectOriginStation = viewModel::selectOriginStation,
+                        onTopUp = viewModel::topUpActivePassenger,
+                        onRefreshPass = viewModel::refreshPassengerPass,
+                        onToggleExpired = viewModel::toggleSimulateExpired,
+                        onToggleTampered = viewModel::toggleSimulateTampered,
+                        onToggleHceEnabled = viewModel::toggleHceEnabled,
+                        onSimulateVirtualNfcTap = viewModel::simulateVirtualNfcTapOnPassenger,
+                        onDismissOutcome = viewModel::clearValidationBanner,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                isValidatorOnly -> {
+                    ValidatorScreen(
+                        uiState = uiState,
+                        onSelectValidatorStation = viewModel::selectValidatorStation,
+                        onQrDetected = viewModel::onQrCodeDetected,
+                        onNfcTagRead = viewModel::onNfcTagRead,
+                        onNfcError = viewModel::onNfcReadError,
+                        onSimulateScanActivePass = viewModel::simulateValidatorScanActivePass,
+                        onClearOutcome = viewModel::clearValidationBanner,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                else -> {
                 NavHost(
                     navController = navController,
                     startDestination = PassengerRoute,
@@ -270,6 +297,7 @@ fun TransitAfcApp(
                             onResetDemoData = viewModel::resetDemoData
                         )
                     }
+                }
                 }
             }
         }

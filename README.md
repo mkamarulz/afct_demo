@@ -26,9 +26,10 @@ Multi-user **Automatic Fare Collection (AFC)** classroom demonstration app targe
 Installable Android APKs (signed with the project debug key for classroom sideloading) are included in `releases/`:
 - **Full Multi-Role (Passenger + Validator + Admin):** [`releases/TransitPass-AFC-v1.0.0.apk`](releases/TransitPass-AFC-v1.0.0.apk) (`releases/TransitPass-AFC-v1.0.0.apk.sha256`)
 - **Passenger-Only Edition (Student Phone):** [`releases/TransitPass-AFC-passenger-v1.0.0.apk`](releases/TransitPass-AFC-passenger-v1.0.0.apk) (`releases/TransitPass-AFC-passenger-v1.0.0.apk.sha256`)
+- **Validator-Only Edition (Gate Terminal Phone):** [`releases/TransitPass-AFC-validator-v1.0.0.apk`](releases/TransitPass-AFC-validator-v1.0.0.apk) (`releases/TransitPass-AFC-validator-v1.0.0.apk.sha256`)
 
 To install on an Android device:
-1. Download the desired `.apk` from GitHub (`TransitPass-AFC-passenger-v1.0.0.apk` for passenger devices, or `TransitPass-AFC-v1.0.0.apk` for validator/admin devices).
+1. Download the desired `.apk` from GitHub (`TransitPass-AFC-passenger-v1.0.0.apk` for passenger devices, `TransitPass-AFC-validator-v1.0.0.apk` for gate validator devices, or `TransitPass-AFC-v1.0.0.apk` for full multi-role demos).
 2. Open the `.apk` file on your Android phone and allow installation from your browser/files app if prompted.
 
 ---
@@ -86,6 +87,9 @@ Never commit `.jks` keystores or `.env` secrets to Git.
 
 # Build installable Passenger-Only debug APK
 ./gradlew :app:assembleDebug -PpassengerOnly=true
+
+# Build installable Validator-Only debug APK
+./gradlew :app:assembleDebug -PvalidatorOnly=true
 
 # Build signed release APK (requires KEYSTORE_PATH, STORE_PASSWORD, KEY_PASSWORD env vars)
 ./gradlew :app:assembleRelease
