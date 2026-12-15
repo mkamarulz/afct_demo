@@ -124,7 +124,8 @@ fun TransitAfcApp(
         )
     )
 
-    val useNavRail = windowWidthSizeClass != WindowWidthSizeClass.Compact
+    val isPassengerOnly = BuildConfig.PASSENGER_ONLY
+    val useNavRail = !isPassengerOnly && windowWidthSizeClass != WindowWidthSizeClass.Compact
 
     fun navigateToRole(item: RoleNavItem) {
         viewModel.selectRole(item.role)
@@ -151,7 +152,7 @@ fun TransitAfcApp(
                 actions = {
                     Box(modifier = Modifier.padding(end = 12.dp)) {
                         StatusPill(
-                            label = uiState.activeRole.label,
+                            label = if (isPassengerOnly) "Passenger Edition" else uiState.activeRole.label,
                             color = MaterialTheme.colorScheme.secondary
                         )
                     }
@@ -162,7 +163,7 @@ fun TransitAfcApp(
             )
         },
         bottomBar = {
-            if (!useNavRail) {
+            if (!isPassengerOnly && !useNavRail) {
                 NavigationBar {
                     navItems.forEach { item ->
                         val selected = when (item.role) {
@@ -216,43 +217,59 @@ fun TransitAfcApp(
                 }
             }
 
-            NavHost(
-                navController = navController,
-                startDestination = PassengerRoute,
-                modifier = Modifier.weight(1f)
-            ) {
-                composable<PassengerRoute> {
-                    PassengerScreen(
-                        uiState = uiState,
-                        onSelectPassenger = viewModel::selectPassenger,
-                        onSelectOriginStation = viewModel::selectOriginStation,
-                        onTopUp = viewModel::topUpActivePassenger,
-                        onRefreshPass = viewModel::refreshPassengerPass,
-                        onToggleExpired = viewModel::toggleSimulateExpired,
-                        onToggleTampered = viewModel::toggleSimulateTampered,
-                        onToggleHceEnabled = viewModel::toggleHceEnabled,
-                        onSimulateVirtualNfcTap = viewModel::simulateVirtualNfcTapOnPassenger,
-                        onDismissOutcome = viewModel::clearValidationBanner
-                    )
-                }
-                composable<ValidatorRoute> {
-                    ValidatorScreen(
-                        uiState = uiState,
-                        onSelectValidatorStation = viewModel::selectValidatorStation,
-                        onQrDetected = viewModel::onQrCodeDetected,
-                        onNfcTagRead = viewModel::onNfcTagRead,
-                        onNfcError = viewModel::onNfcReadError,
-                        onSimulateScanActivePass = viewModel::simulateValidatorScanActivePass,
-                        onClearOutcome = viewModel::clearValidationBanner
-                    )
-                }
-                composable<AdminRoute> {
-                    AdminScreen(
-                        uiState = uiState,
-                        onUpdateFareMode = viewModel::updateFareMode,
-                        onUpdateFareConfig = viewModel::updateFareConfig,
-                        onResetDemoData = viewModel::resetDemoData
-                    )
+            if (isPassengerOnly) {
+                PassengerScreen(
+                    uiState = uiState,
+                    onSelectPassenger = viewModel::selectPassenger,
+                    onSelectOriginStation = viewModel::selectOriginStation,
+                    onTopUp = viewModel::topUpActivePassenger,
+                    onRefreshPass = viewModel::refreshPassengerPass,
+                    onToggleExpired = viewModel::toggleSimulateExpired,
+                    onToggleTampered = viewModel::toggleSimulateTampered,
+                    onToggleHceEnabled = viewModel::toggleHceEnabled,
+                    onSimulateVirtualNfcTap = viewModel::simulateVirtualNfcTapOnPassenger,
+                    onDismissOutcome = viewModel::clearValidationBanner,
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                NavHost(
+                    navController = navController,
+                    startDestination = PassengerRoute,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    composable<PassengerRoute> {
+                        PassengerScreen(
+                            uiState = uiState,
+                            onSelectPassenger = viewModel::selectPassenger,
+                            onSelectOriginStation = viewModel::selectOriginStation,
+                            onTopUp = viewModel::topUpActivePassenger,
+                            onRefreshPass = viewModel::refreshPassengerPass,
+                            onToggleExpired = viewModel::toggleSimulateExpired,
+                            onToggleTampered = viewModel::toggleSimulateTampered,
+                            onToggleHceEnabled = viewModel::toggleHceEnabled,
+                            onSimulateVirtualNfcTap = viewModel::simulateVirtualNfcTapOnPassenger,
+                            onDismissOutcome = viewModel::clearValidationBanner
+                        )
+                    }
+                    composable<ValidatorRoute> {
+                        ValidatorScreen(
+                            uiState = uiState,
+                            onSelectValidatorStation = viewModel::selectValidatorStation,
+                            onQrDetected = viewModel::onQrCodeDetected,
+                            onNfcTagRead = viewModel::onNfcTagRead,
+                            onNfcError = viewModel::onNfcReadError,
+                            onSimulateScanActivePass = viewModel::simulateValidatorScanActivePass,
+                            onClearOutcome = viewModel::clearValidationBanner
+                        )
+                    }
+                    composable<AdminRoute> {
+                        AdminScreen(
+                            uiState = uiState,
+                            onUpdateFareMode = viewModel::updateFareMode,
+                            onUpdateFareConfig = viewModel::updateFareConfig,
+                            onResetDemoData = viewModel::resetDemoData
+                        )
+                    }
                 }
             }
         }

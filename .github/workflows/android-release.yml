@@ -67,13 +67,18 @@ jobs:
           ./gradlew :app:assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "release-artifacts/TransitPass-AFC-${TAG}-debug.apk"
 
+          ./gradlew :app:assembleDebug -PpassengerOnly=true
+          cp app/build/outputs/apk/debug/app-debug.apk "release-artifacts/TransitPass-AFC-${TAG}-passenger-debug.apk"
+
           if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
             KEYSTORE_PATH="$PWD/my-upload-key.jks" ./gradlew :app:assembleRelease
             cp app/build/outputs/apk/release/app-release.apk "release-artifacts/TransitPass-AFC-${TAG}-release.apk"
+            KEYSTORE_PATH="$PWD/my-upload-key.jks" ./gradlew :app:assembleRelease -PpassengerOnly=true
+            cp app/build/outputs/apk/release/app-release.apk "release-artifacts/TransitPass-AFC-${TAG}-passenger-release.apk"
             rm -f my-upload-key.jks
           else
-            echo "::notice::RELEASE_KEYSTORE_BASE64 / STORE_PASSWORD / KEY_PASSWORD not set. Publishing installable debug APK."
+            echo "::notice::RELEASE_KEYSTORE_BASE64 / STORE_PASSWORD / KEY_PASSWORD not set. Publishing installable debug APKs."
           fi
 
       - name: Upload APK build artifacts

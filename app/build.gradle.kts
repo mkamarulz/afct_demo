@@ -20,6 +20,9 @@ android {
     versionCode = 1
     versionName = "1.0"
 
+    val isPassengerOnly = providers.gradleProperty("passengerOnly").map { it.toBoolean() }.getOrElse(false)
+    buildConfigField("boolean", "PASSENGER_ONLY", isPassengerOnly.toString())
+
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 

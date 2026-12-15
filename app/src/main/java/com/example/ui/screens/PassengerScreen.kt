@@ -738,16 +738,18 @@ private fun PassengerNfcHceCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Rotate Nonce")
                 }
-                Button(
-                    onClick = onSimulateVirtualTap,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                    modifier = Modifier
-                        .weight(1.3f)
-                        .testTag("virtual_nfc_tap_button")
-                ) {
-                    Icon(Icons.Default.Contactless, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Virtual NFC Tap")
+                if (!com.example.BuildConfig.PASSENGER_ONLY) {
+                    Button(
+                        onClick = onSimulateVirtualTap,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                        modifier = Modifier
+                            .weight(1.3f)
+                            .testTag("virtual_nfc_tap_button")
+                    ) {
+                        Icon(Icons.Default.Contactless, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Virtual NFC Tap")
+                    }
                 }
             }
         }
